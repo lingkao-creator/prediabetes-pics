@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>2026 逆轉血糖手機圖卡</title>
+   <style>
+       :root {
+           --primary: #78bf22;    /* 清新綠 */
+           --secondary: #FAA0BE;  /* 柔和粉 */
+           --accent: #d2672d;     /* 深橘 */
+           --bg: #f4f9f0;
+           --white: #ffffff;
+       }
+
+
+       * {
+           box-sizing: border-box;
+           margin: 0;
+           padding: 0;
+           font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+       }
+
+
+       body {
+           background-color: #333; /* 外部背景深色，突顯卡片 */
+           display: flex;
+           justify-content: center;
+           align-items: flex-start; /* 關鍵修改：改為 flex-start 避免高度不足時上方被切掉 */
+           min-height: 100vh;
+           padding: 20px;
+           overflow-y: auto; /* 確保可捲動 */
+       }
+
+
+       /* 手機圖卡本體 9:16 比例 (360x640) */
+       .wallpaper-card {
+           width: 360px;
+           height: 640px;
+           background: linear-gradient(135deg, #ffffff 0%, #f0f7e6 100%);
+           border-radius: 0;
+           position: relative;
+           overflow: hidden;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+           margin: auto; /* 關鍵修改：自動置中，空間不足時保留頂部邊距 */
+           flex-shrink: 0; /* 防止被擠壓 */
+           transition: transform 0.3s ease; /* 縮放時的過渡效果 */
+       }
+
+
+       /* 針對小螢幕的自動縮放優化 */
+       @media (max-height: 700px) {
+           .wallpaper-card {
+               transform: scale(0.9);
+               margin: 10px auto;
+           }
+       }
+      
+       @media (max-height: 600px) {
+           .wallpaper-card {
+               transform: scale(0.8);
+               margin: 0 auto;
+           }
+       }
+
+
+       /* 裝飾背景圓 */
+       .circle-bg {
+           position: absolute;
+           border-radius: 50%;
+           opacity: 0.1;
+           z-index: 0;
+       }
+       .c1 { width: 300px; height: 300px; background: var(--primary); top: -50px; left: -50px; }
+       .c2 { width: 200px; height: 200px; background: var(--secondary); bottom: 100px; right: -50px; }
+
+
+       /* 內容層 */
+       .content {
+           z-index: 1;
+           width: 100%;
+           height: 100%;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           padding: 40px 30px;
+           justify-content: space-between;
+       }
+
+
+       /* 標題區 */
+       .header {
+           text-align: center;
+           margin-bottom: 20px;
+       }
+      
+       .year-tag {
+           background-color: var(--accent);
+           color: white;
+           padding: 5px 15px;
+           border-radius: 20px;
+           font-size: 0.9rem;
+           font-weight: bold;
+           display: inline-block;
+           margin-bottom: 10px;
+           letter-spacing: 1px;
+       }
+
+
+       .main-title {
+           font-size: 2.2rem;
+           font-weight: 900;
+           color: var(--primary);
+           line-height: 1.2;
+           text-shadow: 2px 2px 0px rgba(255,255,255,1);
+       }
+
+
+       .sub-title {
+           font-size: 1.1rem;
+           color: #666;
+           margin-top: 5px;
+           font-weight: bold;
+       }
+
+
+       /* 紅綠燈視覺區 */
+       .traffic-light-container {
+           position: relative;
+           width: 100px;
+           height: 160px;
+           background: #333;
+           border-radius: 30px;
+           padding: 10px;
+           display: flex;
+           flex-direction: column;
+           justify-content: space-between;
+           align-items: center;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+           margin: 10px 0;
+       }
+
+
+       .light {
+           width: 35px;
+           height: 35px;
+           border-radius: 50%;
+           background: #555;
+           box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+       }
+
+
+       .light.red { opacity: 0.3; background: #ff4d4d; }
+       .light.yellow { opacity: 0.3; background: #ffcc00; }
+      
+       /* 綠燈亮起 */
+       .light.green {
+           background: #78bf22;
+           box-shadow: 0 0 20px #78bf22, inset 0 2px 5px rgba(0,0,0,0.2);
+           position: relative;
+       }
+      
+       /* 綠燈內的愛心 */
+       .light.green::after {
+           content: '❤';
+           position: absolute;
+           top: 50%;
+           left: 50%;
+           transform: translate(-50%, -50%);
+           color: rgba(255,255,255,0.8);
+           font-size: 18px;
+       }
+
+
+       .light-label {
+           position: absolute;
+           right: -130px;
+           top: 50%;
+           transform: translateY(-50%);
+           background: white;
+           padding: 10px 15px;
+           border-radius: 10px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+           text-align: left;
+           width: 120px;
+       }
+      
+       .light-label::before {
+           content: '';
+           position: absolute;
+           left: -8px;
+           top: 50%;
+           transform: translateY(-50%);
+           border-width: 8px 8px 8px 0;
+           border-style: solid;
+           border-color: transparent white transparent transparent;
+       }
+
+
+       .label-title {
+           color: var(--primary);
+           font-weight: bold;
+           font-size: 1rem;
+           margin-bottom: 3px;
+       }
+       .label-text {
+           font-size: 0.8rem;
+           color: #555;
+       }
+
+
+       /* 策略清單區 */
+       .strategy-box {
+           width: 100%;
+           background: rgba(255,255,255,0.8);
+           border-radius: 15px;
+           padding: 20px;
+           border: 2px dashed #ddd;
+       }
+
+
+       .strategy-item {
+           display: flex;
+           align-items: center;
+           margin-bottom: 15px;
+       }
+
+
+       .strategy-item:last-child {
+           margin-bottom: 0;
+       }
+
+
+       .icon-box {
+           width: 45px;
+           height: 45px;
+           background: var(--bg);
+           border-radius: 12px;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           font-size: 1.5rem;
+           margin-right: 15px;
+           color: var(--primary);
+           flex-shrink: 0;
+       }
+
+
+       .text-box h3 {
+           font-size: 1rem;
+           color: var(--text-color);
+           margin-bottom: 2px;
+       }
+      
+       .text-box p {
+           font-size: 0.8rem;
+           color: #888;
+       }
+
+
+       /* 數據區 */
+       .data-highlight {
+           text-align: center;
+           background: var(--secondary);
+           color: white;
+           width: 100%;
+           padding: 10px;
+           border-radius: 10px;
+           font-weight: bold;
+           font-size: 1rem;
+           margin-top: 10px;
+           box-shadow: 0 5px 15px rgba(250, 160, 190, 0.4);
+       }
+
+
+       /* 頁尾 */
+       .footer {
+           margin-top: auto;
+           text-align: center;
+           opacity: 0.8;
+       }
+       .footer img {
+           height: 25px;
+           margin-bottom: 5px;
+       }
+       .footer p {
+           font-size: 0.7rem;
+           color: #aaa;
+       }
+
+
+       /* 提示文字 */
+       .screenshot-hint {
+           position: absolute;
+           top: 20px; /* 調整位置，確保不會被遮擋 */
+           left: 50%;
+           transform: translateX(-50%);
+           color: white;
+           font-size: 0.9rem;
+           background: rgba(0,0,0,0.5);
+           padding: 5px 10px;
+           border-radius: 15px;
+           pointer-events: none;
+           z-index: 10;
+       }
+
+
+   </style>
+</head>
+<body>
+
+
+   <div class="screenshot-hint">💡 預覽若太小請捲動或縮放視窗</div>
+
+
+   <div class="wallpaper-card">
+       <!-- 背景裝飾 -->
+       <div class="circle-bg c1"></div>
+       <div class="circle-bg c2"></div>
+
+
+       <div class="content">
+           <!-- 標題 -->
+           <div class="header">
+               <div class="year-tag">2026 最新攻略</div>
+               <div class="main-title">逆轉<br>糖尿病前期</div>
+               <div class="sub-title">把握黃金期．找回健康</div>
+           </div>
+
+
+           <!-- 紅綠燈視覺 -->
+           <div class="traffic-light-container">
+               <div class="light red"></div>
+               <div class="light yellow"></div>
+               <div class="light green"></div>
+              
+               <!-- 標籤 -->
+               <div class="light-label">
+                   <div class="label-title">HbA1c</div>
+                   <div class="label-text">5.7% ~ 6.4%<br>是可逆轉的！</div>
+               </div>
+           </div>
+
+
+           <!-- 策略區 -->
+           <div class="strategy-box">
+               <div class="strategy-item">
+                   <div class="icon-box">🥦</div>
+                   <div class="text-box">
+                       <h3>先菜後肉再飯</h3>
+                       <p>改變順序，平穩血糖</p>
+                   </div>
+               </div>
+               <div class="strategy-item">
+                   <div class="icon-box">🚶</div>
+                   <div class="text-box">
+                       <h3>餐後走15分</h3>
+                       <p>幫助消化，肌肉吃糖</p>
+                   </div>
+               </div>
+               <div class="strategy-item">
+                   <div class="icon-box">⚖️</div>
+                   <div class="text-box">
+                       <h3>減重 5%</h3>
+                       <p>風險降低 58%</p>
+                   </div>
+               </div>
+           </div>
+
+
+           <!-- 數據亮點 -->
+           <div class="data-highlight">
+               FEED_ATOMS 原則：吃對．動對
+           </div>
+
+
+           <!-- 頁尾 -->
+           <div class="footer">
+               <img src="https://media-edh-cdn.h2u.io/image/article/default/w7cymNTKDuTpRSVpyfmx45eU8lr1lbxuGYWpBCO3.png" alt="早安健康">
+               <p>edh.tw 關心你的健康</p>
+           </div>
+       </div>
+   </div>
+
+
+</body>
+</html>
+
